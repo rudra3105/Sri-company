@@ -1,0 +1,56 @@
+# Putting Sri WMS into real use
+
+These steps were written but could not be run on a real server from where this was built. Follow them in order and test each stage.
+
+## 1. Where to run it
+Pick one always-on computer: a small cloud server (Ubuntu), or a PC in the office that is never switched off. Install Node.js 20 or 22 on it.
+
+## 2. First start with your own data (no demo data)
+```
+npm install
+ADMIN_PASSWORD='a-long-password-here' npm run seed
+npm start
+```
+Open the app and sign in as `admin`. The Home page shows a setup checklist. Use **Setup > Import data** to load, in this order: suppliers, customers, items, locations (this also creates the godowns), readers, then opening stock.
+
+## 3. Keep it running
+Linux: copy `deploy/sri-wms.service` to `/etc/systemd/system/`, edit the paths, then `sudo systemctl enable --now sri-wms`.
+Windows or Mac: run `npx pm2 start server.js --name sri-wms` and `npx pm2 save`, and set it to start at boot.
+
+## 4. HTTPS
+If people outside the office will use it, put HTTPS in front. The simplest way is Caddy (`deploy/Caddyfile`): one line, and it gets the certificate by itself. Keep `TRUST_PROXY=1` set when a proxy is in front. Inside a private network only, plain HTTP is acceptable.
+
+## 5. Backups
+Turned on by default. A copy of the database is saved every day to `data/backups` and the last 14 are kept (Setup > Rules to change). Also copy that folder to another computer or cloud storage weekly: a backup on the same disk does not survive a disk failure.
+To restore: stop the server, then `npm run restore -- data/backups/wms-YYYY-MM-DD.db`.
+
+## 6. Connecting RFID readers
+See `bridge/README.md`. In short: create each reader in Setup (or import them) and copy its key, fill in `bridge/config.json`, and run `npm run bridge` on a computer that can reach the readers.
+
+## 7. Before going live
+- Run the **RFID pilot test** on real steel and glass containers, full and empty.
+- Run one godown for one to two weeks. Keep the old way of working in parallel.
+- Create a login for each person with the lowest role that lets them do their job.
+- Set the alert webhook (Setup > Rules) so serious exceptions reach a phone.
+
+## Putting it on Vercel
+
+Vercel runs short-lived functions with no permanent disk, so it cannot hold this app's database or photos. Using Next.js would not change that: the problem is the database, not the framework. A permanent Vercel-only version would need the database moved to a hosted one (a rewrite). Two options work today.
+
+### Option A: test the whole system on Vercel (this project is ready for it)
+
+`api/index.js` and `vercel.json` run the software and the customer website as one Vercel function. It loads a sample catalogue on start, so you can try everything straight away.
+
+What to expect: data is kept in temporary storage. Orders, invoices and photos you enter can disappear when Vercel recycles the function (after idle time or a new deploy), and separate function instances do not share data. Use this for demos and testing only. The e-invoice stays in test mode.
+
+1. Put the project folder on GitHub (the `.vercelignore` already skips `data`, `node_modules` and `test`), or run `npx vercel` inside the folder.
+2. On vercel.com choose Add New, Project, and import the repo. Leave the build settings as they are.
+3. Before deploying, open Settings, Environment Variables, and add `ADMIN_PASSWORD` with 12 or more characters. This is the admin password. The site shows a message asking for it if it is missing.
+4. Deploy. Open the Vercel link: the software is at `/` (user `admin`) and the customer website at `/shop`.
+5. Optional: add `WEB_AUTO_APPROVE` set to `0` if you want to approve website sign-ups by hand. By default testers can sign up and order straight away.
+
+If the first page shows an error mentioning the database, set the Node.js version to 22.x or newer in Project Settings, General. Vercel's free Hobby plan is for personal, non-commercial use.
+
+### Option B: real use, with your VPS behind a Vercel address
+
+Run the app on the VPS (steps above) so it works at `https://YOUR-VPS-HOSTNAME`. Then use `deploy/vercel-proxy.json`: copy it into an empty folder as `vercel.json`, put your VPS hostname in it, and run `npx vercel --prod`. Vercel forwards everything to the VPS, where your data is kept safely. Keep `TRUST_PROXY=1` set on the VPS and back up its `data/` folder. A client's live business needs a paid Vercel plan.

@@ -1,0 +1,20 @@
+{
+  "name": "sri-wms",
+  "version": "1.0.0",
+  "description": "Warehouse management with scan-event automation (RFID, barcode or camera readers) for Sri Company",
+  "private": true,
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node seed.js",
+    "bridge": "node bridge/bridge.js bridge/config.json",
+    "restore": "node scripts/restore.js",
+    "test": "node --test",
+    "test:node20": "WMS_SQLITE=better node --test"
+  },
+  "optionalDependencies": {
+    "better-sqlite3": "12.4.1"
+  }
+}

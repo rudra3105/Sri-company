@@ -1,0 +1,40 @@
+'use strict';
+// Vercel entry point, for TESTING the whole system on Vercel.
+// Vercel has no permanent disk, so this keeps the database in /tmp and loads sample data on a cold start.
+// Anything entered can disappear when Vercel recycles the function, and separate function instances do not share data.
+// For real use, run server.js on a VPS (see DEPLOY.md).
+const path = require('node:path');
+const fs = require('node:fs');
+process.env.TRUST_PROXY = '1';
+const { createApp } = require('../server');
+const demo = require('../lib/demo');
+const { tx } = require('../lib/db');
+
+let app = null, bootError = null, lastCycle = 0;
+function boot() {
+  const pw = process.env.ADMIN_PASSWORD;
+  if (!pw || pw.length < 12) throw new Error('Set the ADMIN_PASSWORD environment variable in Vercel (12 or more characters), then redeploy.');
+  const dbFile = path.join(process.env.WMS_TMP || '/tmp', 'sri-wms', 'wms.db');
+  fs.mkdirSync(path.dirname(dbFile), { recursive: true });
+  const a = createApp({ dbFile, sweepEveryMs: 0 });
+  tx(a.db, () => {
+    demo.seedAdmin(a.db, { username: process.env.ADMIN_USER || 'admin', password: pw });
+    demo.seedLayout(a.db, { items: false });
+    demo.seedCatalog(a.db);
+    if (process.env.WEB_AUTO_APPROVE !== '0') demo.setSetting(a.db, 'web_auto_approve', '1'); // testers can sign up and order straight away
+  });
+  return a;
+}
+
+module.exports = async (req, res) => {
+  try {
+    if (!app && !bootError) app = boot();
+  } catch (e) { bootError = e; }
+  if (bootError) { res.statusCode = 503; res.setHeader('Content-Type', 'text/plain; charset=utf-8'); return res.end(bootError.message); }
+  // No timers on Vercel, so run the background jobs (autopilot, reminders) at most every 20 seconds when someone is using it.
+  if (Date.now() - lastCycle > 20000 && String(req.url).startsWith('/api/')) {
+    lastCycle = Date.now();
+    try { app.tick(); await app.autopilot(); } catch (e) { console.error('Background cycle failed:', e.message); }
+  }
+  app.server.emit('request', req, res);
+};

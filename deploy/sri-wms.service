@@ -1,0 +1,18 @@
+# Linux (systemd). Copy to /etc/systemd/system/sri-wms.service, then:
+#   sudo systemctl daemon-reload && sudo systemctl enable --now sri-wms
+[Unit]
+Description=Sri Company WMS
+After=network.target
+
+[Service]
+WorkingDirectory=/opt/sri-wms
+ExecStart=/usr/bin/node server.js
+Environment=PORT=3000
+Environment=HOST=127.0.0.1
+Environment=TRUST_PROXY=1
+Restart=always
+RestartSec=3
+User=sriwms
+
+[Install]
+WantedBy=multi-user.target

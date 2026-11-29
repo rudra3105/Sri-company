@@ -1,0 +1,14 @@
+# Runs the reader bridge. Install on a computer that can reach your RFID readers.
+[Unit]
+Description=Sri WMS reader bridge
+After=network.target
+
+[Service]
+WorkingDirectory=/opt/sri-wms
+ExecStart=/usr/bin/node bridge/bridge.js bridge/config.json
+Restart=always
+RestartSec=3
+User=sriwms
+
+[Install]
+WantedBy=multi-user.target

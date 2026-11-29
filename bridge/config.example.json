@@ -1,0 +1,10 @@
+{
+  "wms": "http://localhost:3000",
+  "batch_ms": 300,
+  "http_listen": 4000,
+  "readers": [
+    { "name": "G1-IN",   "key": "PASTE-KEY-FOR-G1-IN",   "http_path": "/g1-in" },
+    { "name": "G1-OUT",  "key": "PASTE-KEY-FOR-G1-OUT",  "tcp_listen": 9002 },
+    { "name": "G1-PACK", "key": "PASTE-KEY-FOR-G1-PACK", "tcp_connect": { "host": "192.168.1.50", "port": 10001 } }
+  ]
+}
