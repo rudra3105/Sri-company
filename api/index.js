@@ -17,6 +17,7 @@ function boot() {
   const { tx } = require('../lib/db');
   const dbFile = path.join(process.env.WMS_TMP || '/tmp', 'sri-wms', 'wms.db');
   fs.mkdirSync(path.dirname(dbFile), { recursive: true });
+  require('../lib/auth').useSignedSessions(pw);
   const a = createApp({ dbFile, sweepEveryMs: 0 });
   tx(a.db, () => {
     demo.seedAdmin(a.db, { username: process.env.ADMIN_USER || 'admin', password: pw });
