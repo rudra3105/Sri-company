@@ -64,3 +64,6 @@ Run the app on the VPS (steps above) so it works at `https://YOUR-VPS-HOSTNAME`.
 - **On Vercel (test mode):** if the `import-data` folder is in the repository, the test site loads it at start-up instead of the 39 sample items, and adds test stock (batch TEST-1) for the 150 most-priced items. The files contain customer GSTINs and mobile numbers, so only put them in a **private** repository.
 
 How prices are chosen at billing time: the price list for the customer's type, then the last price charged to that customer, then the item's list price. For this data the list price is the median of the price-list prices for that item, as a starting point. Items with no price anywhere cannot be invoiced and stay off the website until priced (Setup, Prices and tax).
+
+## Order punch from an Excel sheet
+Outbound, Customer orders, "New order from Excel sheet". Pick the customer, upload a sheet with the columns SKU (or item name) and Qty. The list is checked and priced for that customer; rows that do not match are shown and left out. Creating the order reserves stock, and the invoice is drafted from it after dispatch (or use "Create invoice now" on the order).

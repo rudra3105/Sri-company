@@ -345,6 +345,54 @@ Object.assign(A, {
   apwa: async d => { const x = (await api('GET', '/api/decisions?status=pending')).find(y => y.id === +d.a); if (x) window.open(`https://wa.me/91${String(x.data.phone).replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(x.data.message)}`, '_blank', 'noopener'); }
 });
 
+
+/* ---------- order punch from an Excel sheet ---------- */
+const OXL_SAMPLE = 'SKU,Qty\nACT2COOK,10\nBROWN SUGAR,25\n';
+const oxlUnitOf = l => l.unit ? ' ' + l.unit : '';
+function oxlShow() {
+  const box = $('#oxlprev'); if (!box) return;
+  const x = M.oxl; if (!x || !x.res) { box.innerHTML = ''; return; }
+  const r = x.res, bad = r.problems;
+  box.innerHTML = `<div class="note"><b>${esc(x.name)}</b>: ${r.matched} item(s) ready${bad ? `, <b class="bad">${bad} row(s) not usable and will be left out</b>` : ''}. Estimated value ${inr(r.total)} before GST.${r.no_price ? ` ${r.no_price} item(s) have no price for this customer. Set the price in Setup, Prices and tax, before invoicing.` : ''}</div>
+  ${table([['Row', l => l.row], ['Item', l => `<b>${esc(l.item || l.name || l.sku)}</b>${l.status === 'noitem' ? `<br><small class="muted">${esc(l.sku || l.name)}${l.suggestions && l.suggestions.length ? '. Did you mean: ' + esc(l.suggestions.join(' / ')) : ''}</small>` : ''}`], ['Qty', l => `<span class="num">${esc(l.status === 'noitem' ? l.qty_text : l.qty != null ? l.qty + oxlUnitOf(l) : l.qty_text)}</span>`], ['Rate', l => `<span class="num">${l.rate ? inr(l.rate) : ''}</span>`], ['Amount', l => `<span class="num">${l.rate && l.qty ? inr(l.rate * l.qty) : ''}</span>`], ['Check', l => l.status === 'ok' ? bt('done', 'Ready') : l.status === 'noprice' ? bt('pending', 'No price') : bt('high', l.problem)]], r.lines)}
+  <p><button class="btn" ${r.matched ? '' : 'disabled'}>Create order with ${r.matched} item(s)</button></p>`;
+}
+async function oxlMatch() {
+  const f = $('form[data-form="orderxl"]'); if (!f || !M.oxl) return;
+  const cid = +f.elements.customer_id.value; if (!cid) { toast('Choose the customer first', true); return; }
+  M.oxl.res = await api('POST', '/api/orders/match', { customer_id: cid, rows: M.oxl.rows }); oxlShow();
+}
+const orders0 = V.orders;
+V.orders = async () => {
+  M.oxl = null; const html = await orders0();
+  if (!can('operator')) return html;
+  const [cu, gd] = await Promise.all([api('GET', '/api/customers'), api('GET', '/api/godowns')]);
+  const form = `<form class="card" data-form="orderxl"><h3>New order from Excel sheet</h3>
+  <p class="muted">Take the order on a sheet with two columns: <b>SKU</b> (or item name) and <b>Qty</b>. Upload it and every item is picked for you. Check the list, then create the order. After it is dispatched, the invoice is drafted from this order.</p>
+  <div class="row"><div><label>Customer</label><select name="customer_id">${opts(cu, 'id', 'name', 'Choose customer')}</select></div><div><label>Ship from</label><select name="godown_id">${opts(gd, 'id', 'name', 'Choose automatically')}</select></div><div><label>Delivery date</label><input name="delivery_date" type="date"></div></div>
+  <div class="row"><div><label>Order sheet (Excel or CSV)</label><input type="file" name="sheet" data-file="orderxl" accept=".xlsx,.xls,.csv"></div><div><label>&nbsp;</label><button type="button" class="btn g" data-act="oxlsample">Download sample sheet</button></div></div>
+  <div id="oxlprev"></div></form>`;
+  return html.replace('</form>', '</form>' + form);
+};
+A.oxlsample = () => K.saveText(OXL_SAMPLE, 'order-sheet-sample.csv');
+F.orderxl = async (fd) => {
+  const x = M.oxl; if (!x || !x.res) { toast('Upload the order sheet first', true); return; }
+  if (!+fd.get('customer_id')) { toast('Choose the customer', true); return; }
+  const lines = x.res.lines.filter(l => l.status === 'ok' || l.status === 'noprice').map(l => ({ item_id: l.item_id, req_qty: l.qty }));
+  if (!lines.length) { toast('No usable items in the sheet', true); return; }
+  const r = await api('POST', '/api/orders', { customer_id: +fd.get('customer_id'), godown_id: fd.get('godown_id') ? +fd.get('godown_id') : undefined, delivery_date: fd.get('delivery_date') || undefined, note: 'From sheet ' + x.name, lines });
+  toast(r.number + ' created with ' + lines.length + ' item(s)'); go('order', r.id);
+};
+CH.push(async e => {
+  const t = e.target; if (!t.closest || !t.closest('form[data-form="orderxl"]')) return;
+  if (t.name === 'customer_id') { if (M.oxl) await oxlMatch(); return; }
+  if (t.dataset.file !== 'orderxl' || !t.files[0]) return;
+  const file = t.files[0];
+  const buf = await file.arrayBuffer(), wb = XLSX.read(buf, { type: 'array' }), rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { raw: false, defval: '' });
+  if (!rows.length) { toast('No rows found. The first row must be the column names, such as SKU and Qty.', true); return; }
+  M.oxl = { rows, name: file.name }; await oxlMatch();
+});
+
 /* ---------- order page: billing card ---------- */
 const order0 = V.order;
 V.order = async id => {

@@ -65,7 +65,7 @@ const MODULES = [
 ];
 const PARENT = { arrival: 'receiving', po: 'pos', grn: 'pos', order: 'orders', dn: 'orders', transfer: 'transfers', container: 'containers', audit: 'audits' };
 const modOf = v => { v = PARENT[v] || v; return MODULES.find(m => m[2].some(t => t[0] === v)) || MODULES[0]; };
-const FOLD = { arrival: 'Record vehicle arrival', po: 'New purchase order', order: 'New customer order', transfer: 'New transfer', audit: 'Start a stock audit', pilot: 'Record a test', godown: 'Add godown', location: 'Add location', item: 'Add item', supplier: 'Add supplier', customer: 'Add customer', reader: 'Add reader', user: 'Add user', replacetag: 'Replace this tag' };
+const FOLD = { arrival: 'Record vehicle arrival', po: 'New purchase order', order: 'New customer order', orderxl: 'New order from Excel sheet', transfer: 'New transfer', audit: 'Start a stock audit', pilot: 'Record a test', godown: 'Add godown', location: 'Add location', item: 'Add item', supplier: 'Add supplier', customer: 'Add customer', reader: 'Add reader', user: 'Add user', replacetag: 'Replace this tag' };
 function fold(root) {
   root.querySelectorAll('form[data-form]').forEach(f => {
     const l = FOLD[f.dataset.form]; if (!l) return;
