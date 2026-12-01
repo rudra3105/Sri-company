@@ -75,4 +75,12 @@ Outbound, Customer orders, "Upload orders from an Excel sheet". Columns: Custome
 Outbound, Delivery route. Starts and ends at the godown set in Setup, Delivery routes (default: the Kattedan pin). Customers with a delivery time are visited in time order; the rest are fitted in with the fewest extra kilometres. Customers need a position: import Setup, Import data, "Customer locations", or paste a Google link on the route screen. Place names only: choose a map service in Setup, Delivery routes (Google key, or free OpenStreetMap) and positions are looked up automatically and marked Approximate until confirmed.
 
 ## Simple menu
-The software opens on "आज का काम / Today's work": five steps (orders, stock set aside, pack and load, delivery, bill and money), each marked as automatic or something a person does, with the few items that need attention listed on top. The menu is short by default; "सभी मेनू · All menus" in the top bar shows every screen. Orders are punched in one place (Orders, New order): phone or WhatsApp (type customer and items, repeat last order), Excel sheet (many customers), or the website (arrives by itself). An order can be changed until packing starts.
+The software opens on "Today's work": five steps (orders, stock set aside, pack and load, delivery, bill and money), each marked as automatic or something a person does, with the few items that need attention listed on top. The menu is short by default; "All menus" in the top bar shows every screen. Orders are punched in one place (Orders, New order): phone or WhatsApp (type customer and items, repeat last order), Excel sheet (many customers), or the website (arrives by itself). An order can be changed until packing starts.
+
+## How an order moves (all screens are in English)
+1. **New order** (Orders menu): phone/WhatsApp form, Excel sheet with many customers, or the customer website. Stock is set aside automatically.
+2. **Order history**: every order with its stage, invoice and ONE next-step button. Tabs: In progress, To invoice, Payment due, Paid, Cancelled.
+3. **Delivery route**: shows what to do next (positions, pack, print run sheet, dispatch) and a "Dispatched today" list.
+4. **Pack / Dispatch** (Warehouse menu). For testing without scanners use "Dispatch and invoice without scanning" on the order page.
+5. **Invoice**: made and issued automatically after dispatch when all checks pass, or press "Bill now" / "Create the invoice" on the order.
+6. **Record payment**: button on the order or under Billing, Payments.

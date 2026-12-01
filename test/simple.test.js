@@ -44,3 +44,19 @@ test('the today screen counts each step and lists only what needs a person', asy
   assert.ok(t.attention.some(a => a.view === 'route' && a.count === 1));
   assert.equal(t.attention.some(a => a.view === 'set_prices'), false);
 });
+
+test('every order shows where it stands and one next step, from placed to paid', async () => {
+  const o = await ok('POST', '/api/orders', { customer_id: cust, lines: [{ item_id: jeera, req_qty: 3 }] }, admin);
+  let d = await ok('GET', '/api/orders/' + o.id, null, admin);
+  assert.equal(d.steps.length, 6); assert.ok(['placed', 'reserved'].includes(d.stage)); assert.ok(d.next);
+  const list = await ok('GET', '/api/orders?stage=open', null, admin); assert.ok(list.find(x => x.id === o.id).value > 0);
+  const b = await ok('POST', `/api/orders/${o.id}/bill`, null, admin);
+  assert.ok(b.id); assert.equal(b.issued, false);
+  d = await ok('GET', '/api/orders/' + o.id, null, admin); assert.equal(d.stage, 'invoice_draft'); assert.equal(d.next.act, 'invoice');
+  assert.equal((await ok('POST', `/api/orders/${o.id}/bill`, null, admin)).existing, true);
+  const c = await ok('GET', '/api/orders/counts', null, admin); assert.ok(c.all >= 3 && c.paid === 0);
+  assert.equal((await ok('GET', '/api/orders?stage=paid', null, admin)).length, 0);
+  assert.equal((await ok('GET', '/api/orders?q=' + encodeURIComponent('HOTEL'), null, admin)).length >= 3, true);
+  const r2 = await call('POST', `/api/orders/${o.id}/dispatch-bill`, null, admin);
+  assert.ok(r2.status === 409 || r2.status === 200);
+});

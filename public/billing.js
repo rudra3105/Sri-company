@@ -347,17 +347,6 @@ Object.assign(A, {
 
 
 /* ---------- order page: billing card ---------- */
-const order0 = V.order;
-V.order = async id => {
-  const html = await order0(id), inv = (await api('GET', '/api/invoices?so_id=' + id)).filter(i => i.status !== 'cancelled' && i.kind === 'invoice')[0];
-  return html + `<div class="card noprint"><h3>Invoice</h3>${inv ? `<p>${esc(inv.number || 'Draft')} ${stBadge(inv)} ${link('invoice', inv.id, 'Open')}</p>` : can('operator') ? `<p class="muted">No invoice yet. Autopilot drafts one when the order is dispatched.</p><button class="btn" data-act="ordinv" data-a="${id}">Create invoice now</button>` : '<p class="muted">No invoice yet.</p>'}</div>`;
-};
-A.gspcheck = async () => {
-  const f = document.querySelector('form[data-form="billset"]'), body = {}; if (!f) return;
-  for (const [k, v] of new FormData(f).entries()) body[k] = String(v).trim();
-  const m = document.getElementById('gspmsg');
-  try { await api('PUT', '/api/settings', body); if (m) m.textContent = 'Checking…'; const r = await api('POST', '/api/gsp/check', {}); if (m) m.textContent = (r.ok ? 'OK. ' : 'Not working. ') + r.message; toast(r.ok ? 'Connection OK' : 'Connection problem'); } catch (e) { if (m) m.textContent = e.message; }
-};
 A.ordinv = async d => { const r = await api('POST', `/api/orders/${d.a}/invoice`); go('invoice', r.id); };
 
 /* ---------- Setup: billing ---------- */

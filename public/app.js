@@ -566,7 +566,7 @@ function renderShell() {
   $('#root').innerHTML = `<header class="bar"><div class="bar-in"><div class="co"><img class="logo" src="/logo.png" alt="${esc(M.company || 'Sri Company')}"></div>
   <nav class="mods" aria-label="Modules">${mods.map(m => `<button data-act="nav" data-v="${m[2][0][0]}" data-m="${m[0]}">${m[1]}${m[0] === 'ctl' ? '<span class="count excount hidden"></span>' : ''}</button>`).join('')}</nav>
   <form class="search" data-form="gsearch" role="search"><input name="q" placeholder="Find tag code" aria-label="Find a tag code" autocomplete="off"></form>
-  <div class="usr"><span class="modechip">${M.mode === 'automatic' ? 'Automatic mode' : M.mode === 'manual' ? 'Manual mode' : 'Custom mode'}</span><span>${esc(me.username)}</span><button data-act="menu" title="Switch between the short menu and all menus">${M.menu === 'full' ? 'छोटा मेनू · Short menu' : 'सभी मेनू · All menus'}</button><button data-act="out">Sign out</button></div></div></header>
+  <div class="usr"><span class="modechip">${M.mode === 'automatic' ? 'Automatic mode' : M.mode === 'manual' ? 'Manual mode' : 'Custom mode'}</span><span>${esc(me.username)}</span><button data-act="menu" title="Switch between the short menu and all menus">${M.menu === 'full' ? 'Short menu' : 'All menus'}</button><button data-act="out">Sign out</button></div></div></header>
   <div class="tabs" id="tabs"></div><main id="main"></main><footer class="foot">© 2026 Sri Company. All rights reserved. Developed By <a href="https://www.webriseglobal.com" target="_blank" rel="noopener noreferrer">Webrise Global</a></footer>`;
 }
 function updateNav() {
