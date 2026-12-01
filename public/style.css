@@ -481,3 +481,10 @@ table.kv.tot tr.grand td{border-top:2px solid #111;font-size:18px;font-weight:70
 .filebtn{cursor:pointer;margin:0}
 details.ob{border-bottom:1px solid var(--line,#e3e6ef);padding:8px 0}details.ob>summary{display:flex;justify-content:space-between;gap:12px;cursor:pointer;list-style:none;padding:6px 0}details.ob>summary::-webkit-details-marker{display:none}details.ob[open]>summary{margin-bottom:6px}details.ob .note{margin:6px 0}
 @media print{.noprint,.tabs,nav,header .search{display:none!important}}
+.en{font-weight:400;opacity:.7;font-size:.75em}
+.chip{display:inline-flex;gap:6px;align-items:baseline;border-radius:14px;padding:3px 10px;font-weight:600;font-size:14px}.chip small{font-weight:400;opacity:.8}.chip.auto{background:var(--ok-bg,#e3f4e8);color:var(--ok,#1b6b3a)}.chip.you{background:#fdeccb;color:#8a5200}
+.steps5{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:14px 0}.stepc{background:#fff;border:1px solid #dfe3ee;border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:8px}.stepc-h{display:flex;gap:10px;align-items:center;font-size:18px}.stepn{background:var(--brand,#2d3a8c);color:#fff;border-radius:50%;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;flex:none}.stepbig{font-size:38px;font-weight:700;line-height:1.1}.stepx{font-size:15px}.stepb{margin-top:auto;display:flex;flex-wrap:wrap;gap:6px}.stepb .btn{margin:0}
+.attn{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #eceff6;font-size:17px}.attn.high b{color:var(--bad,#b3261e)}.okc h3{color:var(--ok,#1b6b3a)}
+.qrow{display:grid;grid-template-columns:minmax(0,1fr) 120px 50px 110px 44px;gap:8px;align-items:center;margin:6px 0}.qrow input{width:100%}.qrow .badin{border-color:var(--bad,#b3261e);background:#fdeceb}.qsum{font-size:17px}.qrow .qamt{text-align:right}
+@media(max-width:700px){.qrow{grid-template-columns:minmax(0,1fr) 90px 44px}.qrow .qunit,.qrow .qamt{display:none}}
+.btn .en,.btn small{color:inherit;opacity:.85}.stepb .btn small{color:inherit}#qcust{min-width:300px}.stepc .chip{align-self:flex-start}

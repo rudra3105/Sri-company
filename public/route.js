@@ -1,7 +1,7 @@
 /* Orders from a many-customer Excel sheet, the delivery route from the godown, customer positions and route settings.
    Plugs in after billing.js. */
-(prev => { window.WMS_EXT = K => { prev && prev(K); ext(K); }; })(window.WMS_EXT);
-function ext(K) {
+(prev => { window.WMS_EXT = K => { prev && prev(K); extRoute(K); }; })(window.WMS_EXT);
+function extRoute(K) {
 'use strict';
 const { $, esc, api, toast, table, bd, bt, dt, opts, can, dialog, go, render, saveText, V, A, F, M, MODULES, PARENT, IMPORTS, IMP_EX, IMP_HELP, CH } = K;
 const inr = n => '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -42,17 +42,17 @@ async function check() {
   M.ob.res = await api('POST', '/api/orders/bulk', { rows: M.ob.rows, dry_run: true, allow_name_diff: f.elements.allow_name_diff.checked, delivery_date: f.elements.delivery_date.value || undefined });
   showPreview();
 }
-const orders0 = V.orders;
-V.orders = async () => {
-  M.ob = null; const html = await orders0(); if (!can('operator')) return html;
-  const gd = await api('GET', '/api/godowns');
-  const form = `<form class="card" data-form="orderbulk"><h3>Upload orders from an Excel sheet</h3>
+const bulkCard = async () => {
+  M.ob = null; const gd = await api('GET', '/api/godowns');
+  return `<form class="card" data-form="orderbulk"><h3>Upload orders from an Excel sheet</h3>
   <p class="muted">One sheet can hold the orders of many customers. The sheet needs these columns: <b>Customer name</b>, <b>Customer no.</b>, <b>SKU Code</b>, <b>SKU Name</b>, <b>Qty</b>. A Delivery date column is optional. Every row is checked against your customer and item lists: the customer number must belong to that customer, and the SKU code must belong to that item.</p>
   <div class="row"><div><label>Order sheet (Excel or CSV)</label><input type="file" data-file="orderbulk" accept=".xlsx,.xls,.csv"></div><div><label>Delivery date for rows without one</label><input name="delivery_date" type="date"></div><div><label>Ship from</label><select name="godown_id">${opts(gd, 'id', 'name', 'Choose automatically')}</select></div></div>
   <div class="row"><div><label><input type="checkbox" name="allow_name_diff"> Accept a row when the SKU code matches but the SKU name is written differently</label></div><div><button type="button" class="btn g" data-act="obsample">Download sample sheet</button></div></div>
   <div id="obprev"></div></form>`;
-  return html.replace('</form>', '</form>' + form);
 };
+K.bulkCard = bulkCard;
+const orders0 = V.orders;
+V.orders = async () => { const html = await orders0(); return can('operator') ? html.replace('</form>', '</form>' + await bulkCard()) : html; };
 A.obsample = () => saveText(SAMPLE, 'order-sheet-sample.csv');
 A.obcsv = () => { const r = M.ob && M.ob.res; if (!r) return; saveText('Row,Customer,Problem\n' + r.problems.map(p => [p.row || '', p.customer, p.message].map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n') + '\n', 'order-sheet-problems.csv'); };
 A.obgo = async d => {

@@ -73,3 +73,6 @@ Outbound, Customer orders, "Upload orders from an Excel sheet". Columns: Custome
 
 ## Delivery route
 Outbound, Delivery route. Starts and ends at the godown set in Setup, Delivery routes (default: the Kattedan pin). Customers with a delivery time are visited in time order; the rest are fitted in with the fewest extra kilometres. Customers need a position: import Setup, Import data, "Customer locations", or paste a Google link on the route screen. Place names only: choose a map service in Setup, Delivery routes (Google key, or free OpenStreetMap) and positions are looked up automatically and marked Approximate until confirmed.
+
+## Simple menu
+The software opens on "आज का काम / Today's work": five steps (orders, stock set aside, pack and load, delivery, bill and money), each marked as automatic or something a person does, with the few items that need attention listed on top. The menu is short by default; "सभी मेनू · All menus" in the top bar shows every screen. Orders are punched in one place (Orders, New order): phone or WhatsApp (type customer and items, repeat last order), Excel sheet (many customers), or the website (arrives by itself). An order can be changed until packing starts.
