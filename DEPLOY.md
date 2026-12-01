@@ -67,3 +67,9 @@ How prices are chosen at billing time: the price list for the customer's type, t
 
 ## Order punch from an Excel sheet
 Outbound, Customer orders, "New order from Excel sheet". Pick the customer, upload a sheet with the columns SKU (or item name) and Qty. The list is checked and priced for that customer; rows that do not match are shown and left out. Creating the order reserves stock, and the invoice is drafted from it after dispatch (or use "Create invoice now" on the order).
+
+## Many customers in one order sheet
+Outbound, Customer orders, "Upload orders from an Excel sheet". Columns: Customer name, Customer no., SKU Code, SKU Name, Qty (Delivery date optional). Every row is checked: the number must belong to the named customer and the SKU code to the named item. Any mismatch blocks the whole sheet (nothing is half created); "Create only the clean customers" is available. The same orders are never entered twice. Customer no. is the number in the customer's phone field.
+
+## Delivery route
+Outbound, Delivery route. Starts and ends at the godown set in Setup, Delivery routes (default: the Kattedan pin). Customers with a delivery time are visited in time order; the rest are fitted in with the fewest extra kilometres. Customers need a position: import Setup, Import data, "Customer locations", or paste a Google link on the route screen. Place names only: choose a map service in Setup, Delivery routes (Google key, or free OpenStreetMap) and positions are looked up automatically and marked Approximate until confirmed.
