@@ -19,12 +19,14 @@ function boot() {
   fs.mkdirSync(path.dirname(dbFile), { recursive: true });
   require('../lib/auth').useSignedSessions(pw);
   const a = createApp({ dbFile, sweepEveryMs: 0 });
+  const dataDir = path.join(__dirname, '..', 'import-data'), real = require('../lib/realdata').available(dataDir);
   tx(a.db, () => {
     demo.seedAdmin(a.db, { username: process.env.ADMIN_USER || 'admin', password: pw });
     demo.seedLayout(a.db, { items: false });
-    demo.seedCatalog(a.db);
-    if (process.env.WEB_AUTO_APPROVE !== '0') demo.setSetting(a.db, 'web_auto_approve', '1'); // testers can sign up and order straight away
+    if (!real) demo.seedCatalog(a.db);
+    if (process.env.WEB_AUTO_APPROVE !== '0') demo.setSetting(a.db, 'web_auto_approve', '1');
   });
+  if (real) { require('../lib/realdata').load(a.db, dataDir); tx(a.db, () => demo.seedTestStock(a.db)); }
   return a;
 }
 

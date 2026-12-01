@@ -4,7 +4,7 @@
     {
       "src": "api/index.js",
       "use": "@vercel/node",
-      "config": { "includeFiles": ["public/**"], "maxDuration": 30 }
+      "config": { "includeFiles": ["public/**", "import-data/**"], "maxDuration": 30 }
     }
   ],
   "routes": [{ "src": "/(.*)", "dest": "/api/index.js" }]

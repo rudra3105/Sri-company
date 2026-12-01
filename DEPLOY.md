@@ -54,3 +54,13 @@ If the first page shows an error mentioning the database, set the Node.js versio
 ### Option B: real use, with your VPS behind a Vercel address
 
 Run the app on the VPS (steps above) so it works at `https://YOUR-VPS-HOSTNAME`. Then use `deploy/vercel-proxy.json`: copy it into an empty folder as `vercel.json`, put your VPS hostname in it, and run `npx vercel --prod`. Vercel forwards everything to the VPS, where your data is kept safely. Keep `TRUST_PROXY=1` set on the VPS and back up its `data/` folder. A client's live business needs a paid Vercel plan.
+
+## Loading Sri Company's real items, customers and prices
+
+`import-data/` holds three CSV files made from the client's Excel exports (`scripts/convert_client_files.py` makes them again if the exports change):
+`items.csv` (SKU master), `customers.csv` (customer master, with `cust_type`) and `price_list.csv` (price per customer type and item). `report.txt` lists what was cleaned or left out.
+
+- **On a server or your own computer:** `node scripts/import-real.js import-data data/wms.db` (takes about a second). Or use Setup, Import data and upload the three files in this order: Items, Customers, Price list by customer type.
+- **On Vercel (test mode):** if the `import-data` folder is in the repository, the test site loads it at start-up instead of the 39 sample items, and adds test stock (batch TEST-1) for the 150 most-priced items. The files contain customer GSTINs and mobile numbers, so only put them in a **private** repository.
+
+How prices are chosen at billing time: the price list for the customer's type, then the last price charged to that customer, then the item's list price. For this data the list price is the median of the price-list prices for that item, as a starting point. Items with no price anywhere cannot be invoiced and stay off the website until priced (Setup, Prices and tax).
