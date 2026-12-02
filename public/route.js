@@ -59,7 +59,7 @@ A.obgo = async d => {
   const f = $('form[data-form="orderbulk"]'), x = M.ob; if (!x || !x.res) return;
   const r = await api('POST', '/api/orders/bulk', { rows: x.rows, name: x.name, only_clean: !!d.clean, allow_name_diff: f.elements.allow_name_diff.checked, delivery_date: f.elements.delivery_date.value || undefined, godown_id: f.elements.godown_id.value ? +f.elements.godown_id.value : undefined });
   if (!r.ok) { toast(r.message || 'Nothing was created', true); x.res = r; showPreview(); return; }
-  x.res = r; x.done = r; toast(r.created.length + ' order(s) created. They are in Order history.'); if (M.oh) M.oh.stage = 'open'; go('orders');
+  x.res = r; x.done = r; toast(r.created.length + ' order(s) created. They are in Order history.'); if (M.oh) M.oh.stage = 'all'; go('orders');
 };
 CH.push(async e => {
   const t = e.target; if (!t.closest || !t.closest('form[data-form="orderbulk"]')) return;

@@ -29,6 +29,7 @@ test('auth and roles', async () => {
   assert.equal((await call('GET', '/api/godowns', null, null)).status, 401);
   assert.equal((await call('POST', '/api/login', { username: 'boss', password: 'nope' }, null)).status, 401);
   admin = (await ok('POST', '/api/login', { username: 'boss', password: 'correct-horse-1' }, null)).token;
+  await ok('PUT', '/api/settings', { gate_requires_invoice: 0 }, admin);
   op = (await ok('POST', '/api/login', { username: 'worker', password: 'correct-horse-2' }, null)).token;
   await ok('PUT', '/api/mode', { mode: 'automatic' });
   await ok('PUT', '/api/settings', { auto_issue_tags: 0, auto_verify_arrival: 0, auto_reorder: 0, auto_expiry_alert: 0 });

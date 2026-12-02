@@ -43,6 +43,7 @@ test('a new install starts in manual mode and every godown gets a built-in manua
 
 let tags;
 test('manual flow: receive, put away, pick, pack and dispatch by scanning, with people confirming each step', async () => {
+  await ok('PUT', '/api/settings', { gate_requires_invoice: 0 });
   const po = await ok('POST', '/api/po', { supplier_id: sup, godown_id: G, lines: [{ item_id: item, qty: 4 }] });
   assert.equal(po.tags_issued, 4, 'tags (and so labels) exist as soon as the order is made');
   tags = all(app.db, 'SELECT code FROM containers WHERE po_id=? ORDER BY id', po.id).map(x => x.code);
@@ -81,7 +82,7 @@ test('manual flow: receive, put away, pick, pack and dispatch by scanning, with 
 test('switching to automatic mode turns the automation on, and back again', async () => {
   assert.equal((await ok('PUT', '/api/mode', { mode: 'automatic' })).mode, 'automatic');
   const s = await ok('GET', '/api/settings');
-  assert.equal(s.auto_dispatch, 1); assert.equal(s.auto_verify_arrival, 1); assert.equal(s.require_pack, 0);
+  assert.equal(s.auto_dispatch, 1); assert.equal(s.auto_verify_arrival, 1); assert.equal(s.require_pack, 1);
   await ok('PUT', '/api/settings', { auto_dispatch: 0 });
   assert.equal((await ok('GET', '/api/mode')).mode, 'custom');
   assert.equal((await ok('PUT', '/api/mode', { mode: 'manual' })).mode, 'manual');

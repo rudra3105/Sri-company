@@ -70,6 +70,7 @@ function createApp({ dbFile = process.env.WMS_DB || path.join(__dirname, 'data',
       if (rt.csv && ctx.query.format === 'csv' && Array.isArray(out)) {
         return send(res, 200, toCsv(out), { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="${rt.csv}-${new Date().toISOString().slice(0, 10)}.csv"`, 'Cache-Control': 'no-store' });
       }
+      if (rt.write) { try { tx(db, () => require('./lib/pipeline').sync({ db, now: Date.now(), user_id: ctx.user && ctx.user.id || null })); } catch (e) { console.error('Pipeline sync failed:', e.message); } }
       json(res, 200, out);
     } catch (e) {
       if (e instanceof HttpError) return json(res, e.status, { error: e.message });

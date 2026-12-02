@@ -26,6 +26,7 @@ function boot() {
     demo.seedLayout(a.db, { items: false });
     if (!real) demo.seedCatalog(a.db);
     if (process.env.WEB_AUTO_APPROVE !== '0') demo.setSetting(a.db, 'web_auto_approve', '1');
+    for (const [k, v] of Object.entries(require('../lib/db').MODES.automatic)) demo.setSetting(a.db, k, v);
   });
   if (real) { require('../lib/realdata').load(a.db, dataDir); tx(a.db, () => demo.seedTestStock(a.db)); }
   return a;

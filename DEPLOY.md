@@ -78,12 +78,15 @@ Outbound, Delivery route. Starts and ends at the godown set in Setup, Delivery r
 The software opens on "Today's work": five steps (orders, stock set aside, pack and load, delivery, bill and money), each marked as automatic or something a person does, with the few items that need attention listed on top. The menu is short by default; "All menus" in the top bar shows every screen. Orders are punched in one place (Orders, New order): phone or WhatsApp (type customer and items, repeat last order), Excel sheet (many customers), or the website (arrives by itself). An order can be changed until packing starts.
 
 ## How an order moves (all screens are in English)
-1. **New order** (Orders menu): phone/WhatsApp form, Excel sheet with many customers, or the customer website. Stock is set aside automatically.
-2. **Order history**: every order with its stage, invoice and ONE next-step button. Tabs: In progress, To invoice, Payment due, Paid, Cancelled.
-3. **Delivery route**: shows what to do next (positions, pack, print run sheet, dispatch) and a "Dispatched today" list.
-4. **Pack / Dispatch** (Warehouse menu). For testing without scanners use "Dispatch and invoice without scanning" on the order page.
-5. **Invoice**: made and issued automatically after dispatch when all checks pass, or press "Bill now" / "Create the invoice" on the order.
-6. **Record payment**: button on the order or under Billing, Payments.
+1. **Order comes in** by website, Excel sheet, or phone (New order). Stock is set aside by itself.
+2. **Draft invoice** is made at once, with prices and tax. Problems (a missing price) show on the draft.
+3. **Delivery route** is made from the godown by delivery time and nearest stop. Orders that leave first are picked first.
+4. **Picker** is chosen by itself (least busy, highest level for urgent orders). The picker's own screen (My picking) shows the racks in walking order and a countdown. The time depends on the containers, racks, the route and the picker's level. On time earns XP and raises the level; late costs a little.
+5. **Admin reviews the draft invoice** against what was packed and presses "Approve and create the e-invoice".
+6. **Dispatch check**: each container is scanned and checked against the approved invoice. A wrong item or a missing container stops the order.
+7. **Gate pass** is automatic when everything matches (or the gate staff press "Pass the gate"). A manager can pass an order that does not match, recorded under their name.
+8. **Delivered**: mark it on the order or on the Delivery route screen. Then **record the payment**.
+Setup, Automation lets the admin turn each automatic step on or off and set the picker time.
 
 ## Why Vercel loses orders, and the permanent fix
 Vercel has no permanent disk, and each copy of the site keeps its own database. An order made on one copy can be missing on the next screen. Use Vercel only to look around; it shows a red TEST SITE bar.
@@ -94,3 +97,9 @@ Steps on Railway or Render:
 3. Set variables: `WMS_DB=/data/wms.db`, `ADMIN_PASSWORD=<12 or more characters>`. Optional: `TEST_STOCK=0` to skip the test stock.
 4. Deploy. On the first start it creates the admin and loads the client data. Later restarts keep everything.
 On a VPS: `ADMIN_PASSWORD=... WMS_DB=/var/lib/sri-wms/wms.db npm start`.
+
+## Pickers and pick tasks
+1. Setup, Users: press "Make picker" next to each person who collects and packs (or tick "Works as a picker" when adding a user).
+2. Every order with stock set aside gets a pick task by itself. With automatic assigning on (the default), it goes to the picker with the fewest open tasks, due 60 minutes later.
+3. Warehouse, Pick tasks: managers see all tasks, can assign or change the picker, mark a task urgent, or assign all waiting tasks at once. Pickers open "My tasks", press "Start picking", and the pick list opens.
+4. The task finishes by itself when the order is packed. Today, Order history and the order page all show who the picker is.

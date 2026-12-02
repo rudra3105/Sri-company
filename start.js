@@ -19,6 +19,7 @@ if (first) {
     demo.seedAdmin(db, { username: process.env.ADMIN_USER || 'admin', password: pw });
     demo.seedLayout(db, { items: false });
     if (process.env.WEB_AUTO_APPROVE !== '0') demo.setSetting(db, 'web_auto_approve', '1');
+    for (const [k, v] of Object.entries(require('./lib/db').MODES.automatic)) demo.setSetting(db, k, v);
   });
   const dir = path.join(__dirname, 'import-data'), real = require('./lib/realdata');
   if (real.available(dir)) {

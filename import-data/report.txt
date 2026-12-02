@@ -1,6 +1,0 @@
-Price rows read 12203, with a price above zero 12203, customer types 100
-Items 2583; with a list price 1335; without any price 1248; HSN missing or not 4 to 8 digits 1 ['BKDHS']
-Customers 785; duplicate names left out ['SRI RAJALAXMI ENTERPRISES']; GSTIN not valid so left blank [('INACTIVEEEEE', 'URP'), ('SRI KIRANA STORES', '36AEZPN35281FZ1')]
-Customers with a customer type 155, without 630
-Customer types in price file with no customer ['CREDIT']; types on customers with no prices ['AKSHSWAG', 'ARORA', 'FIRESTONE', 'ITC', 'MARQ', 'RADIANT', 'SITARA', 'SRIKRI', 'TAJKRISHNA']
-Locations sheet: 322 rows. 270 matched to customers by name (46 with an exact position, the rest saved as place names). 52 names are not in the customer master (see locations_not_matched.csv).
