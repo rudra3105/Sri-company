@@ -9,6 +9,7 @@ const fs = require('node:fs');
 let app = null, lastCycle = 0, failure = null;
 
 function boot() {
+  process.env.WMS_TEST_SITE = '1';
   process.env.TRUST_PROXY = '1';
   const pw = process.env.ADMIN_PASSWORD;
   if (!pw || pw.length < 12) throw new Error('Set the ADMIN_PASSWORD environment variable in Vercel (12 or more characters), then redeploy.');

@@ -84,3 +84,13 @@ The software opens on "Today's work": five steps (orders, stock set aside, pack 
 4. **Pack / Dispatch** (Warehouse menu). For testing without scanners use "Dispatch and invoice without scanning" on the order page.
 5. **Invoice**: made and issued automatically after dispatch when all checks pass, or press "Bill now" / "Create the invoice" on the order.
 6. **Record payment**: button on the order or under Billing, Payments.
+
+## Why Vercel loses orders, and the permanent fix
+Vercel has no permanent disk, and each copy of the site keeps its own database. An order made on one copy can be missing on the next screen. Use Vercel only to look around; it shows a red TEST SITE bar.
+For real work, run on a host with a permanent disk (Railway, Render with a Disk, Fly.io, or a VPS). A Dockerfile and `start.js` are included.
+Steps on Railway or Render:
+1. Create a new service from the GitHub repo (it finds the Dockerfile).
+2. Add a Volume or Disk and mount it at `/data`.
+3. Set variables: `WMS_DB=/data/wms.db`, `ADMIN_PASSWORD=<12 or more characters>`. Optional: `TEST_STOCK=0` to skip the test stock.
+4. Deploy. On the first start it creates the admin and loads the client data. Later restarts keep everything.
+On a VPS: `ADMIN_PASSWORD=... WMS_DB=/var/lib/sri-wms/wms.db npm start`.

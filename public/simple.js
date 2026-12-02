@@ -67,7 +67,7 @@ V.today = async () => {
   ${step(1, 'Orders come in', YOU, s.orders.today, 'orders punched today', `Website orders arrive by themselves (${s.orders.web} waiting). Phone, WhatsApp and Excel orders are punched by you.`, go1('punch', 'New order'))}
   ${step(2, 'Stock is set aside', AUTO, s.stock.reserved, 'orders with stock reserved', s.stock.short ? `<b class="bad">${s.stock.short} order(s) are short of stock</b>` : 'The oldest stock is used first.', go1('orders', 'Order history', 'btn g'))}
   ${step(3, 'Pack and load', YOU, s.pack.to_pack, 'orders to pack', `Packed and waiting to be dispatched: <b>${s.pack.ready}</b>. Dispatched today: <b>${s.pack.dispatched_today}</b>.`, go1('w_pick', 'Pack') + go1('w_dispatch', 'Dispatch', 'btn g'))}
-  ${step(4, 'Delivery', AUTO, s.deliver.stops, 'stops on the route', s.deliver.no_position ? `<b class="bad">${s.deliver.no_position} customer(s) have no map position</b>` : 'The route is made from the godown by itself.', go1('route', 'Delivery route', 'btn g'))}
+  ${step(4, 'Delivery', AUTO, s.deliver.stops, 'customers to deliver to', s.deliver.no_position ? `<b class="bad">${s.deliver.no_position} of them have no map position, so they are not on the route yet</b>` : 'The route is made from the godown by itself.', go1('route', 'Delivery route', 'btn g'))}
   ${step(5, 'Invoice and payment', `${AUTO} ${YOU}`, inr0(s.money.outstanding), 'still to collect' + (s.money.overdue ? ` (${inr0(s.money.overdue)} overdue)` : ''), `The invoice is made when the order is dispatched (${s.money.to_bill} waiting, ${s.money.drafts} draft to check). Payments are recorded by you.`, go1('pay', 'Record payment') + go1('orders', 'Order history', 'btn g'))}
   </div>`;
 };
@@ -206,7 +206,7 @@ F.orderedit = async (fd, f) => {
 const route0 = V.route;
 V.route = async () => {
   const html = await route0(), date = (M.route && M.route.date) || new Date().toLocaleDateString('en-CA'), r = await api('GET', '/api/route?date=' + date);
-  const orders = r.stops.flatMap(s => s.orders), n = k => orders.filter(o => o.stage === k).length;
+  const orders = r.stops.concat(r.no_location || []).flatMap(s => s.orders || []), n = k => orders.filter(o => o.stage === k).length;
   const toPack = n('reserved') + n('packing') + n('placed'), packed = n('packed');
   const li = (ok, text, btn) => `<li class="${ok ? 'done' : 'cur'}"><span>${ok ? '✓' : '•'}</span><div>${text}${btn ? '<div class="stepb">' + btn + '</div>' : ''}</div></li>`;
   const guide = `<div class="card flowc"><h3>What to do with this route</h3><ol class="todo">

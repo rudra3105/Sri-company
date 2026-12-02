@@ -7,7 +7,7 @@
     "node": ">=20.11"
   },
   "scripts": {
-    "start": "node server.js",
+    "start": "node start.js",
     "seed": "node seed.js",
     "bridge": "node bridge/bridge.js bridge/config.json",
     "restore": "node scripts/restore.js",
