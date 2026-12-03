@@ -78,7 +78,20 @@ const needsM = id => { M.w = Object.assign({ results: [], rack: '' }, M.w || {},
 A.gopack = d => { needsM(d.a); go('w_pick'); };
 A.godispatch = d => { needsM(d.a); go('w_dispatch'); };
 A.billnow = async d => { const r = await api('POST', `/api/orders/${d.a}/bill`); toast(r.existing ? 'The invoice already exists' : 'Draft invoice created'); go('order', d.a); };
+/* The prices typed in the draft card, in the form the invoice needs. */
+const priceLines = inv => inv.lines.map(l => {
+  const r = document.querySelector(`input[data-k="rate"][data-i="${l.id}"]`), p = document.querySelector(`input[data-k="disc"][data-i="${l.id}"]`);
+  return { item_id: l.item_id, description: l.description, hsn: l.hsn, qty: l.qty, unit: l.unit, gst_rate: l.gst_rate, rate: r && r.value !== '' ? Number(r.value) : l.rate, discount_pct: p && p.value !== '' ? Number(p.value) : l.discount_pct };
+});
+const savePrices = async id => {
+  const inv = await api('GET', '/api/invoices/' + id);
+  if (inv.status !== 'draft') throw new Error('This invoice is already approved. Use a credit note to change it.');
+  await api('PUT', '/api/invoices/' + id, { lines: priceLines(inv) });
+};
+A.saveprices = async d => { await savePrices(d.a); toast('Prices saved'); render(); };
 A.approve = async d => {
+  const inv = (await api('GET', `/api/orders/${d.a}/review`)).invoice;
+  if (inv && inv.status === 'draft' && document.querySelector('input[data-k="rate"]')) await savePrices(inv.id);
   const veh = ($('#appveh') || {}).value || '';
   const r = await api('POST', `/api/orders/${d.a}/approve`, { vehicle_no: veh.trim() || undefined });
   toast(`Invoice ${r.number} approved${r.einvoice ? ' and the e-invoice is created' : ''}.` + (r.warnings && r.warnings.length ? ' ' + r.warnings[0] : ''), !!(r.warnings && r.warnings.length)); render();
@@ -233,7 +246,8 @@ V.order = async id => {
   if (inv && inv.status === 'draft' && rv.invoice) {
     const d = rv.invoice, warn = [...(rv.warnings || []), ...(d.problems || [])];
     invCard = `<div class="card"><h3>Draft invoice: review</h3>${warn.length ? `<div class="note"><b>Check before approving:</b><br>${[...new Set(warn)].map(w => esc(w)).join('<br>')}</div>` : '<p class="okc">✓ Prices and details look right.</p>'}
-    ${K.table([['Item', l => esc(l.description)], ['Quantity', l => esc(l.qty + ' ' + (l.unit || ''))], ['Rate', l => inr(l.rate)], ['Total', l => inr(l.total != null ? l.total : l.amount)]], d.lines)}<p><b>Invoice total ${inr(d.total)}</b>${d.gst_total ? ` (GST ${inr(d.gst_total)})` : ''}</p>
+    ${K.table([['Item', l => esc(l.description)], ['Quantity', l => esc(l.qty + ' ' + (l.unit || ''))], ['Rate (₹)', l => can('manager') ? `<input class="pr" data-k="rate" data-i="${l.id}" type="number" min="0" step="0.01" value="${l.rate > 0 ? l.rate : ''}" placeholder="Enter price" aria-label="Rate for ${esc(l.description)}">` : inr(l.rate)], ['Discount %', l => can('manager') ? `<input class="pr sm" data-k="disc" data-i="${l.id}" type="number" min="0" max="100" step="0.01" value="${l.discount_pct || 0}" aria-label="Discount for ${esc(l.description)}">` : (l.discount_pct || 0) + '%'], ['Total', l => inr(l.total)]], d.lines)}<p><b>Invoice total ${inr(d.total)}</b> <small class="muted">(GST included: ${inr((d.cgst || 0) + (d.sgst || 0) + (d.igst || 0))})</small></p>
+    ${can('manager') ? `<p class="noprint"><button class="btn g" data-act="saveprices" data-a="${inv.id}">Save prices</button> <small class="muted">The price you save is remembered for this customer's next orders.</small></p>` : ''}
     ${rv.check.length ? `<h4>Invoice against what is packed</h4>${K.table([['Item', r => esc(r.item)], ['Invoice needs', r => r.expected + ' container(s)'], ['Packed', r => r.packed + ' container(s)'], ['', r => r.packed === r.expected ? '<span class="tick">✓</span>' : o.stage === 'picking' ? '<small class="muted">still packing</small>' : '<b class="bad">differs</b>']], rv.check)}` : ''}
     <div class="noprint">${can('manager') ? `<div class="row"><div><label>Vehicle number (for the e-way bill, optional)</label><input id="appveh" placeholder="TS09AB1234"></div></div><p><button class="btn" data-act="approve" data-a="${id}">Approve and create the e-invoice</button> <button class="btn g" data-act="open" data-v="invoice" data-a="${inv.id}">Edit the draft</button></p>${['picking', 'placed'].includes(o.stage) ? '<p class="muted">You can approve now, but it is better to wait until packing is done, so the quantities are final.</p>' : ''}` : '<p class="muted">Only a manager or admin can approve the invoice.</p>'}</div></div>`;
   } else if (inv && inv.status === 'issued') {

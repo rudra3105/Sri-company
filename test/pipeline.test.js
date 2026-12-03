@@ -119,3 +119,21 @@ test('levels: more XP means a higher level and less time per order', () => {
   assert.ok(PK.levelOf(1500).mult < PK.levelOf(0).mult);
   assert.equal(PK.levelOf(1600).next, null);
 });
+
+test('the admin types a price into the draft, it survives an order edit, and the same invoice id stays valid', async () => {
+  const o = await ok('POST', '/api/orders', { customer_id: cust, lines: [{ item_id: cheap, req_qty: 1 }] }, admin);
+  let rv = await ok('GET', `/api/orders/${o.id}/review`, null, admin);
+  const id = rv.invoice.id, ln = rv.invoice.lines[0];
+  assert.ok(rv.invoice.problems.some(p => /No price/.test(p)));
+  await ok('PUT', '/api/invoices/' + id, { lines: [{ item_id: ln.item_id, description: ln.description, hsn: ln.hsn, qty: ln.qty, unit: ln.unit, gst_rate: ln.gst_rate, rate: 77, discount_pct: 10 }] }, admin);
+  rv = await ok('GET', `/api/orders/${o.id}/review`, null, admin);
+  assert.equal(rv.invoice.id, id); assert.equal(rv.invoice.lines[0].rate, 77); assert.equal(rv.invoice.lines[0].discount_pct, 10); assert.equal(rv.invoice.problems.length, 0);
+  await ok('PATCH', '/api/orders/' + o.id, { lines: [{ item_id: cheap, qty: 2 }] }, admin);
+  rv = await ok('GET', `/api/orders/${o.id}/review`, null, admin);
+  assert.equal(rv.invoice.id, id, 'same invoice after the edit');
+  assert.equal(rv.invoice.lines[0].rate, 77, 'typed price kept'); assert.equal(rv.invoice.lines[0].discount_pct, 10);
+  assert.equal((await call('GET', '/api/invoices/' + id, null, admin)).status, 200);
+  // the price is remembered for this customer's next order
+  const o2 = await ok('POST', '/api/orders', { customer_id: cust, lines: [{ item_id: cheap, req_qty: 1 }] }, admin);
+  assert.equal((await ok('GET', `/api/orders/${o2.id}/review`, null, admin)).invoice.lines[0].rate, 77);
+});

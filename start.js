@@ -24,7 +24,7 @@ if (first) {
   const dir = path.join(__dirname, 'import-data'), real = require('./lib/realdata');
   if (real.available(dir)) {
     real.load(db, dir); console.log('Client data loaded.');
-    if (process.env.TEST_STOCK !== '0') { tx(db, () => demo.seedTestStock(db)); console.log('Test stock added (set TEST_STOCK=0 to skip).'); }
+    if (process.env.TEST_STOCK === '1') { tx(db, () => demo.seedTestStock(db)); console.log('Test stock added (practice copy only).'); }
   } else tx(db, () => demo.seedCatalog(db));
   console.log('First start done. Sign in as ' + (process.env.ADMIN_USER || 'admin') + '.');
 }

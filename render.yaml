@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: sri-wms
+    runtime: docker
+    plan: starter
+    healthCheckPath: /healthz
+    envVars:
+      - key: WMS_DB
+        value: /data/wms.db
+      - key: ADMIN_PASSWORD
+        sync: false
+    disk:
+      name: wms-data
+      mountPath: /data
+      sizeGB: 1

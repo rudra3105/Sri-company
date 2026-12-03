@@ -565,7 +565,7 @@ function go(v, a = null, push = true) { if (push) stack.push([view, arg]); view 
 function renderShell() {
   if (window.WMS_MENU) window.WMS_MENU();
   const mods = MODULES.filter(m => m[0] !== 'set' || can('admin'));
-  $('#root').innerHTML = `${M.test ? '<div class="testbar">TEST SITE: orders and settings here can disappear or differ between screens. Do not use it for real work. Real work needs the permanent server (see DEPLOY.md).</div>' : ''}<header class="bar"><div class="bar-in"><div class="co"><img class="logo" src="/logo.png" alt="${esc(M.company || 'Sri Company')}"></div>
+  $('#root').innerHTML = `<header class="bar"><div class="bar-in"><div class="co"><img class="logo" src="/logo.png" alt="${esc(M.company || 'Sri Company')}"></div>
   <nav class="mods" aria-label="Modules">${mods.map(m => `<button data-act="nav" data-v="${m[2][0][0]}" data-m="${m[0]}">${m[1]}${m[0] === 'ctl' ? '<span class="count excount hidden"></span>' : ''}</button>`).join('')}</nav>
   <form class="search" data-form="gsearch" role="search"><input name="q" placeholder="Find tag code" aria-label="Find a tag code" autocomplete="off"></form>
   <div class="usr"><span class="modechip">${M.mode === 'automatic' ? 'Automatic mode' : M.mode === 'manual' ? 'Manual mode' : 'Custom mode'}</span><span>${esc(me.username)}</span><button data-act="menu" title="Switch between the short menu and all menus">${M.menu === 'full' ? 'Short menu' : 'All menus'}</button><button data-act="out">Sign out</button></div></div></header>
@@ -612,7 +612,7 @@ document.addEventListener('submit', async e => {
     const fd = new FormData(f);
     if (n === 'login') {
       const r = await api('POST', '/api/login', { username: fd.get('username'), password: fd.get('password') });
-      token = r.token; try { localStorage.setItem('wms_token', token); } catch (x) {} me = r.user; { const m = await api('GET', '/api/me'); M.company = m.company; M.mode = m.mode; M.test = m.test_site; } return render();
+      token = r.token; try { localStorage.setItem('wms_token', token); } catch (x) {} me = r.user; { const m = await api('GET', '/api/me'); M.company = m.company; M.mode = m.mode; } return render();
     }
     await F[n](fd, f);
   } catch (x) { toast(x.message, true); } finally { if (btn) btn.disabled = false; }
@@ -639,7 +639,7 @@ setInterval(() => {
 }, 15000);
 if (window.WMS_EXT) window.WMS_EXT({ $, esc, api, api0, toast, table, bd, bt, dt, opts, can, enhance, dialog, yes, ask, go, render, saveText, download, V, A, F, AFTER, M, MODULES, PARENT, IMPORTS, IMP_EX, IMP_HELP, CH, IN, get me() { return me; }, get view() { return view; }, get arg() { return arg; } });
 (async () => {
-  if (token) { try { const r = await api('GET', '/api/me'); me = r.user; M.company = r.company; M.mode = r.mode; M.test = r.test_site; } catch (e) { token = null; } }
+  if (token) { try { const r = await api('GET', '/api/me'); me = r.user; M.company = r.company; M.mode = r.mode; } catch (e) { token = null; } }
   render();
 })();
 })();

@@ -33,25 +33,11 @@ See `bridge/README.md`. In short: create each reader in Setup (or import them) a
 - Create a login for each person with the lowest role that lets them do their job.
 - Set the alert webhook (Setup > Rules) so serious exceptions reach a phone.
 
-## Putting it on Vercel
+## Vercel
 
-Vercel runs short-lived functions with no permanent disk, so it cannot hold this app's database or photos. Using Next.js would not change that: the problem is the database, not the framework. A permanent Vercel-only version would need the database moved to a hosted one (a rewrite). Two options work today.
+Vercel cannot hold this app's database (no permanent disk; every copy of the site keeps its own data, which is what made orders and invoices "disappear"). Do not run the software on Vercel. If you want to keep your Vercel address, run the software on a real server (below) and use Vercel only to forward to it:
 
-### Option A: test the whole system on Vercel (this project is ready for it)
-
-`api/index.js` and `vercel.json` run the software and the customer website as one Vercel function. It loads a sample catalogue on start, so you can try everything straight away.
-
-What to expect: data is kept in temporary storage. Orders, invoices and photos you enter can disappear when Vercel recycles the function (after idle time or a new deploy), and separate function instances do not share data. Use this for demos and testing only. The e-invoice stays in test mode.
-
-1. Put the project folder on GitHub (the `.vercelignore` already skips `data`, `node_modules` and `test`), or run `npx vercel` inside the folder.
-2. On vercel.com choose Add New, Project, and import the repo. Leave the build settings as they are.
-3. Before deploying, open Settings, Environment Variables, and add `ADMIN_PASSWORD` with 12 or more characters. This is the admin password. The site shows a message asking for it if it is missing.
-4. Deploy. Open the Vercel link: the software is at `/` (user `admin`) and the customer website at `/shop`.
-5. Optional: add `WEB_AUTO_APPROVE` set to `0` if you want to approve website sign-ups by hand. By default testers can sign up and order straight away.
-
-If the first page shows an error mentioning the database, set the Node.js version to 22.x or newer in Project Settings, General. Vercel's free Hobby plan is for personal, non-commercial use.
-
-### Option B: real use, with your VPS behind a Vercel address
+### Keep the Vercel address, run the software on a real server
 
 Run the app on the VPS (steps above) so it works at `https://YOUR-VPS-HOSTNAME`. Then use `deploy/vercel-proxy.json`: copy it into an empty folder as `vercel.json`, put your VPS hostname in it, and run `npx vercel --prod`. Vercel forwards everything to the VPS, where your data is kept safely. Keep `TRUST_PROXY=1` set on the VPS and back up its `data/` folder. A client's live business needs a paid Vercel plan.
 
@@ -61,7 +47,6 @@ Run the app on the VPS (steps above) so it works at `https://YOUR-VPS-HOSTNAME`.
 `items.csv` (SKU master), `customers.csv` (customer master, with `cust_type`) and `price_list.csv` (price per customer type and item). `report.txt` lists what was cleaned or left out.
 
 - **On a server or your own computer:** `node scripts/import-real.js import-data data/wms.db` (takes about a second). Or use Setup, Import data and upload the three files in this order: Items, Customers, Price list by customer type.
-- **On Vercel (test mode):** if the `import-data` folder is in the repository, the test site loads it at start-up instead of the 39 sample items, and adds test stock (batch TEST-1) for the 150 most-priced items. The files contain customer GSTINs and mobile numbers, so only put them in a **private** repository.
 
 How prices are chosen at billing time: the price list for the customer's type, then the last price charged to that customer, then the item's list price. For this data the list price is the median of the price-list prices for that item, as a starting point. Items with no price anywhere cannot be invoiced and stay off the website until priced (Setup, Prices and tax).
 
@@ -88,15 +73,13 @@ The software opens on "Today's work": five steps (orders, stock set aside, pack 
 8. **Delivered**: mark it on the order or on the Delivery route screen. Then **record the payment**.
 Setup, Automation lets the admin turn each automatic step on or off and set the picker time.
 
-## Why Vercel loses orders, and the permanent fix
-Vercel has no permanent disk, and each copy of the site keeps its own database. An order made on one copy can be missing on the next screen. Use Vercel only to look around; it shows a red TEST SITE bar.
-For real work, run on a host with a permanent disk (Railway, Render with a Disk, Fly.io, or a VPS). A Dockerfile and `start.js` are included.
-Steps on Railway or Render:
-1. Create a new service from the GitHub repo (it finds the Dockerfile).
-2. Add a Volume or Disk and mount it at `/data`.
-3. Set variables: `WMS_DB=/data/wms.db`, `ADMIN_PASSWORD=<12 or more characters>`. Optional: `TEST_STOCK=0` to skip the test stock.
-4. Deploy. On the first start it creates the admin and loads the client data. Later restarts keep everything.
-On a VPS: `ADMIN_PASSWORD=... WMS_DB=/var/lib/sri-wms/wms.db npm start`.
+## Go live (about 15 minutes)
+The software needs a server with a permanent disk. Three ready ways:
+1. **Render**: New, Blueprint, pick the GitHub repo. `render.yaml` creates the service and a 1 GB disk. Enter `ADMIN_PASSWORD` (12+ characters) when asked. Needs a paid instance (a disk is not offered on the free one).
+2. **Railway or Fly.io**: create a service from the repo (it uses the Dockerfile), add a Volume mounted at `/data`, set `WMS_DB=/data/wms.db` and `ADMIN_PASSWORD`.
+3. **Your own VPS**: `ADMIN_PASSWORD=... WMS_DB=/var/lib/sri-wms/wms.db npm start` (see steps above for keeping it running and HTTPS).
+On the first start it creates the admin and loads the customers, items and prices. It does NOT add test stock: put real stock in with Inbound, Receiving (or Setup, Import data, opening stock). Set `TEST_STOCK=1` on the first start only on a practice copy.
+Later restarts keep everything. Back up the disk (Setup, Rules has daily backups).
 
 ## Pickers and pick tasks
 1. Setup, Users: press "Make picker" next to each person who collects and packs (or tick "Works as a picker" when adding a user).
